@@ -1,6 +1,7 @@
 package test
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -340,6 +341,10 @@ func Command() *cobra.Command {
 					testToRun = append(testToRun, test)
 				}
 			}
+			if hasPause(configuration.Spec.Error.Catch, testToRun) {
+				configuration.Spec.Execution.Parallel = new(1)
+				fprintln(stdOut, "- Pause operation detected; running tests serially")
+			}
 			// load values
 			fprintln(stdOut, "Loading values...")
 			values, err := values.Load(options.values...)
@@ -378,14 +383,23 @@ func Command() *cobra.Command {
 				return err
 			}
 			// setup runner and execute
+			input := bufio.NewReader(stdIn)
+			readContinue := func() error {
+				_, err := input.ReadString('\n')
+				return err
+			}
 			var onFailure func()
 			if options.pauseOnFailure {
 				onFailure = func() {
 					fmt.Fprintln(stdErr, "Failure detected, press ENTER to continue...")
-					fmt.Fscanln(stdIn) //nolint:errcheck
+					readContinue() //nolint:errcheck
 				}
 			}
-			runner := runner.New(clock, onFailure)
+			onPause := func() error {
+				fmt.Fprintln(stdErr, "Paused, press ENTER to continue...")
+				return readContinue()
+			}
+			runner := runner.New(clock, onFailure, onPause)
 			err = runner.Run(context.Background(), configuration.Spec.Namespace, tc, testToRun...)
 			fmt.Fprintln(stdOut, "Tests Summary...")
 			fmt.Fprintf(stdOut, "- Passed  tests %d\n", tc.Passed())
@@ -475,4 +489,34 @@ func Command() *cobra.Command {
 		panic(err)
 	}
 	return cmd
+}
+
+func hasPause(configCatch []v1alpha1.CatchFinally, tests []discovery.Test) bool {
+	for _, operation := range configCatch {
+		if operation.Pause != nil {
+			return true
+		}
+	}
+	for _, test := range tests {
+		for _, operation := range test.Test.Spec.Catch {
+			if operation.Pause != nil {
+				return true
+			}
+		}
+		for _, step := range test.Test.Spec.Steps {
+			for _, operation := range step.Try {
+				if operation.Pause != nil {
+					return true
+				}
+			}
+			for _, operations := range [][]v1alpha1.CatchFinally{step.Catch, step.Finally, step.Cleanup} {
+				for _, operation := range operations {
+					if operation.Pause != nil {
+						return true
+					}
+				}
+			}
+		}
+	}
+	return false
 }

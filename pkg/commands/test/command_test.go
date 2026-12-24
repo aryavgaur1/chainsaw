@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/kyverno/chainsaw/pkg/apis/v1alpha1"
+	"github.com/kyverno/chainsaw/pkg/discovery"
 	chainsawvalues "github.com/kyverno/chainsaw/pkg/loaders/values"
 	"github.com/stretchr/testify/assert"
 	"helm.sh/helm/v4/pkg/strvals"
@@ -196,6 +198,18 @@ func TestCommandHasSetFlags(t *testing.T) {
 	if f := cmd.Flags().Lookup("set-string"); f == nil {
 		t.Fatalf("expected --set-string flag to be registered")
 	}
+}
+
+func TestHasPause(t *testing.T) {
+	test := discovery.Test{Test: &v1alpha1.Test{Spec: v1alpha1.TestSpec{
+		Steps: []v1alpha1.TestStep{{TestStepSpec: v1alpha1.TestStepSpec{
+			Try: []v1alpha1.Operation{{Sleep: &v1alpha1.Sleep{}}},
+		}}},
+	}}}
+	assert.False(t, hasPause(nil, []discovery.Test{test}))
+	test.Test.Spec.Steps[0].Try = []v1alpha1.Operation{{Pause: &v1alpha1.Pause{}}}
+	assert.True(t, hasPause(nil, []discovery.Test{test}))
+	assert.True(t, hasPause([]v1alpha1.CatchFinally{{Pause: &v1alpha1.Pause{}}}, nil))
 }
 
 func TestValuesMergeWithSetFlags(t *testing.T) {

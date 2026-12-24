@@ -6,6 +6,7 @@ package v1alpha1
 // +kubebuilder:oneOf:={required:{describe}}
 // +kubebuilder:oneOf:={required:{events}}
 // +kubebuilder:oneOf:={required:{get}}
+// +kubebuilder:oneOf:={required:{pause}}
 // +kubebuilder:oneOf:={required:{podLogs}}
 // +kubebuilder:oneOf:={required:{script}}
 // +kubebuilder:oneOf:={required:{sleep}}
@@ -39,6 +40,10 @@ type CatchFinally struct {
 	// +optional
 	Get *Get `json:"get,omitempty"`
 
+	// Pause waits for the user to continue the test.
+	// +optional
+	Pause *Pause `json:"pause,omitempty"`
+
 	// Delete represents a deletion operation.
 	// +optional
 	Delete *Delete `json:"delete,omitempty"`
@@ -68,6 +73,8 @@ func (f *CatchFinally) Bindings() []Binding {
 		return nil
 	case f.Get != nil:
 		return nil
+	case f.Pause != nil:
+		return nil
 	case f.PodLogs != nil:
 		return nil
 	case f.Script != nil:
@@ -91,6 +98,8 @@ func (f *CatchFinally) Outputs() []Output {
 	case f.Events != nil:
 		return nil
 	case f.Get != nil:
+		return nil
+	case f.Pause != nil:
 		return nil
 	case f.PodLogs != nil:
 		return nil

@@ -59,6 +59,8 @@ spec:
                   - required:
                     - get
                   - required:
+                    - pause
+                  - required:
                     - podLogs
                   - required:
                     - script
@@ -515,6 +517,9 @@ spec:
                       required:
                       - apiVersion
                       - kind
+                      type: object
+                    pause:
+                      description: Pause waits for the user to continue the test.
                       type: object
                     podLogs:
                       description: PodLogs determines the pod logs collector to execute.
@@ -1103,6 +1108,8 @@ spec:
                       - required:
                         - get
                       - required:
+                        - pause
+                      - required:
                         - podLogs
                       - required:
                         - script
@@ -1562,6 +1569,9 @@ spec:
                           required:
                           - apiVersion
                           - kind
+                          type: object
+                        pause:
+                          description: Pause waits for the user to continue the test.
                           type: object
                         podLogs:
                           description: PodLogs determines the pod logs collector to

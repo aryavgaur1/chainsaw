@@ -369,6 +369,7 @@ during the testing process.</p>
 | `describe` | [`Describe`](#chainsaw-kyverno-io-v1alpha1-Describe) |  |  | <p>Describe determines the resource describe collector to execute.</p> |
 | `wait` | [`Wait`](#chainsaw-kyverno-io-v1alpha1-Wait) |  |  | <p>Wait determines the resource wait collector to execute.</p> |
 | `get` | [`Get`](#chainsaw-kyverno-io-v1alpha1-Get) |  |  | <p>Get determines the resource get collector to execute.</p> |
+| `pause` | [`Pause`](#chainsaw-kyverno-io-v1alpha1-Pause) |  |  | <p>Pause waits for the user to continue the test.</p> |
 | `delete` | [`Delete`](#chainsaw-kyverno-io-v1alpha1-Delete) |  |  | <p>Delete represents a deletion operation.</p> |
 | `command` | [`Command`](#chainsaw-kyverno-io-v1alpha1-Command) |  |  | <p>Command defines a command to run.</p> |
 | `script` | [`Script`](#chainsaw-kyverno-io-v1alpha1-Script) |  |  | <p>Script defines a script to run.</p> |
@@ -704,6 +705,7 @@ For multiple objects use labels.</p>
 | `events` | [`Events`](#chainsaw-kyverno-io-v1alpha1-Events) |  |  | <p>Events determines the events collector to execute.</p> |
 | `get` | [`Get`](#chainsaw-kyverno-io-v1alpha1-Get) |  |  | <p>Get determines the resource get collector to execute.</p> |
 | `patch` | [`Patch`](#chainsaw-kyverno-io-v1alpha1-Patch) |  |  | <p>Patch represents a patch operation.</p> |
+| `pause` | [`Pause`](#chainsaw-kyverno-io-v1alpha1-Pause) |  |  | <p>Pause waits for the user to continue the test.</p> |
 | `podLogs` | [`PodLogs`](#chainsaw-kyverno-io-v1alpha1-PodLogs) |  |  | <p>PodLogs determines the pod logs collector to execute.</p> |
 | `proxy` | [`Proxy`](#chainsaw-kyverno-io-v1alpha1-Proxy) |  |  | <p>Proxy runs a proxy request.</p> |
 | `script` | [`Script`](#chainsaw-kyverno-io-v1alpha1-Script) |  |  | <p>Script defines a script to run.</p> |
@@ -760,6 +762,16 @@ If a resource doesn't exist yet in the cluster it will fail.</p>
 | `ActionResourceRef` | [`ActionResourceRef`](#chainsaw-kyverno-io-v1alpha1-ActionResourceRef) | :white_check_mark: | :white_check_mark: | *No description provided.* |
 | `ActionTimeout` | [`ActionTimeout`](#chainsaw-kyverno-io-v1alpha1-ActionTimeout) | :white_check_mark: | :white_check_mark: | *No description provided.* |
 | `subresource` | `string` | :white_check_mark: |  | <p>Subresource specifies the name of the subresource that the patch should target.</p> |
+
+## Pause     {#chainsaw-kyverno-io-v1alpha1-Pause}
+
+**Appears in:**
+
+- [CatchFinally](#chainsaw-kyverno-io-v1alpha1-CatchFinally)
+- [Operation](#chainsaw-kyverno-io-v1alpha1-Operation)
+
+<p>Pause waits for the user to continue the test.</p>
+
 
 ## PodLogs     {#chainsaw-kyverno-io-v1alpha1-PodLogs}
 

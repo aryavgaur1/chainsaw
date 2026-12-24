@@ -77,6 +77,10 @@ func TestOperation_Bindings(t *testing.T) {
 		want: 1,
 	}, {
 		operation: Operation{
+			Pause: &Pause{},
+		},
+	}, {
+		operation: Operation{
 			PodLogs: &PodLogs{},
 		},
 		want: 0,
@@ -174,6 +178,10 @@ func TestOperation_Outputs(t *testing.T) {
 			},
 		},
 		want: 1,
+	}, {
+		operation: Operation{
+			Pause: &Pause{},
+		},
 	}, {
 		operation: Operation{
 			PodLogs: &PodLogs{},

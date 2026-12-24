@@ -15,6 +15,7 @@ func TryOperation(
 	tc enginecontext.TestContext,
 	handler v1alpha1.Operation,
 	cleaner cleaner.CleanerCollector,
+	resume func() error,
 ) (model.OperationType, []Operation, error) {
 	if handler.Apply != nil {
 		loaded, err := applyOperation(ctx, tc, cleaner, *handler.Apply)
@@ -54,6 +55,8 @@ func TryOperation(
 	} else if handler.Patch != nil {
 		loaded, err := patchOperation(ctx, tc, *handler.Patch)
 		return model.OperationTypePatch, loaded, err
+	} else if handler.Pause != nil {
+		return model.OperationTypePause, []Operation{pauseOperation(resume)}, nil
 	} else if handler.PodLogs != nil {
 		return model.OperationTypeCommand, []Operation{logsOperation(*handler.PodLogs)}, nil
 	} else if handler.Proxy != nil {
@@ -76,6 +79,7 @@ func CatchOperation(
 	ctx context.Context,
 	tc enginecontext.TestContext,
 	handler v1alpha1.CatchFinally,
+	resume func() error,
 ) ([]Operation, error) {
 	var ops []Operation
 	if handler.PodLogs != nil {
@@ -98,6 +102,8 @@ func CatchOperation(
 		ops = append(ops, describeOperation(*handler.Describe))
 	} else if handler.Get != nil {
 		ops = append(ops, getOperation(*handler.Get))
+	} else if handler.Pause != nil {
+		ops = append(ops, pauseOperation(resume))
 	} else if handler.Delete != nil {
 		loaded, err := deleteOperation(ctx, tc, *handler.Delete)
 		if err != nil {

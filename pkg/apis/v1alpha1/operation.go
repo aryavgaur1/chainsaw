@@ -26,6 +26,7 @@ type OperationBase struct {
 // +kubebuilder:oneOf:={required:{error}}
 // +kubebuilder:oneOf:={required:{events}}
 // +kubebuilder:oneOf:={required:{patch}}
+// +kubebuilder:oneOf:={required:{pause}}
 // +kubebuilder:oneOf:={required:{podLogs}}
 // +kubebuilder:oneOf:={required:{proxy}}
 // +kubebuilder:oneOf:={required:{script}}
@@ -79,6 +80,10 @@ type Operation struct {
 	// +optional
 	Patch *Patch `json:"patch,omitempty"`
 
+	// Pause waits for the user to continue the test.
+	// +optional
+	Pause *Pause `json:"pause,omitempty"`
+
 	// PodLogs determines the pod logs collector to execute.
 	// +optional
 	PodLogs *PodLogs `json:"podLogs,omitempty"`
@@ -126,6 +131,8 @@ func (o *Operation) Bindings() []Binding {
 		return nil
 	case o.Patch != nil:
 		return o.Patch.Bindings
+	case o.Pause != nil:
+		return nil
 	case o.PodLogs != nil:
 		return nil
 	case o.Proxy != nil:
@@ -164,6 +171,8 @@ func (o *Operation) Outputs() []Output {
 		return nil
 	case o.Patch != nil:
 		return o.Patch.Outputs
+	case o.Pause != nil:
+		return nil
 	case o.PodLogs != nil:
 		return nil
 	case o.Proxy != nil:

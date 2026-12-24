@@ -339,6 +339,9 @@ type Sleep struct {
 	Duration metav1.Duration `json:"duration"`
 }
 
+// Pause waits for the user to continue the test.
+type Pause struct{}
+
 // Update represents a set of resources that should be updated.
 // If a resource does not exist in the cluster it will fail.
 type Update struct {

@@ -9,6 +9,7 @@ Chainsaw supports the following operations:
 - [Delete](./delete.md)
 - [Error](./error.md)
 - [Patch](./patch.md)
+- [Pause](./pause.md)
 - [Script](./script.md)
 - [Sleep](./sleep.md)
 - [Update](./update.md)
