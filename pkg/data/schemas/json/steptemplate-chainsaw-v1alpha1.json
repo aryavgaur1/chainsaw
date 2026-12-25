@@ -411,6 +411,11 @@
               },
               {
                 "required": [
+                  "pause"
+                ]
+              },
+              {
+                "required": [
                   "podLogs"
                 ]
               },
@@ -1173,6 +1178,13 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "pause": {
+                "description": "Pause waits for the user to continue the test.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "podLogs": {
                 "description": "PodLogs determines the pod logs collector to execute.",
@@ -1737,6 +1749,11 @@
               },
               {
                 "required": [
+                  "pause"
+                ]
+              },
+              {
+                "required": [
                   "podLogs"
                 ]
               },
@@ -2499,6 +2516,13 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "pause": {
+                "description": "Pause waits for the user to continue the test.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "podLogs": {
                 "description": "PodLogs determines the pod logs collector to execute.",
@@ -3063,6 +3087,11 @@
               },
               {
                 "required": [
+                  "pause"
+                ]
+              },
+              {
+                "required": [
                   "podLogs"
                 ]
               },
@@ -3825,6 +3854,13 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "pause": {
+                "description": "Pause waits for the user to continue the test.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "podLogs": {
                 "description": "PodLogs determines the pod logs collector to execute.",
@@ -4403,6 +4439,11 @@
               {
                 "required": [
                   "patch"
+                ]
+              },
+              {
+                "required": [
+                  "pause"
                 ]
               },
               {
@@ -6045,6 +6086,13 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "pause": {
+                "description": "Pause waits for the user to continue the test.",
+                "type": [
+                  "object",
+                  "null"
+                ]
               },
               "podLogs": {
                 "description": "PodLogs determines the pod logs collector to execute.",

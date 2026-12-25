@@ -73,6 +73,7 @@ nav:
   - operations/delete.md
   - operations/error.md
   - operations/patch.md
+  - operations/pause.md
   - operations/script.md
   - operations/sleep.md
   - operations/update.md

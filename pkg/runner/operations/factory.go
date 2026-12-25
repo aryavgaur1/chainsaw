@@ -15,6 +15,15 @@ func TryOperation(
 	tc enginecontext.TestContext,
 	handler v1alpha1.Operation,
 	cleaner cleaner.CleanerCollector,
+) (model.OperationType, []Operation, error) {
+	return TryOperationWithPause(ctx, tc, handler, cleaner, nil)
+}
+
+func TryOperationWithPause(
+	ctx context.Context,
+	tc enginecontext.TestContext,
+	handler v1alpha1.Operation,
+	cleaner cleaner.CleanerCollector,
 	resume func() error,
 ) (model.OperationType, []Operation, error) {
 	if handler.Apply != nil {
@@ -76,6 +85,14 @@ func TryOperation(
 }
 
 func CatchOperation(
+	ctx context.Context,
+	tc enginecontext.TestContext,
+	handler v1alpha1.CatchFinally,
+) ([]Operation, error) {
+	return CatchOperationWithPause(ctx, tc, handler, nil)
+}
+
+func CatchOperationWithPause(
 	ctx context.Context,
 	tc enginecontext.TestContext,
 	handler v1alpha1.CatchFinally,

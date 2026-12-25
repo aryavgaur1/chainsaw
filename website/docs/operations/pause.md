@@ -2,7 +2,7 @@
 
 The `pause` operation stops test execution until you press Enter. Use it while debugging a test to inspect resources between operations. Run the test interactively; if standard input closes before you press Enter, the operation fails.
 
-Tests containing a pause run one at a time, even when parallel execution is configured.
+If any selected test uses `pause`, Chainsaw runs the suite one test at a time, even when parallel execution is configured.
 
 ## Example
 

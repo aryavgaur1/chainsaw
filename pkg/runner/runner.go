@@ -382,7 +382,7 @@ func (r *runner) runOperation(
 	if operation.Compiler != nil {
 		tc = tc.WithDefaultCompiler(string(*operation.Compiler))
 	}
-	opType, actions, err := operations.TryOperation(ctx, tc, operation, cleaner, r.onPause)
+	opType, actions, err := operations.TryOperationWithPause(ctx, tc, operation, cleaner, r.onPause)
 	if err != nil {
 		logging.Log(ctx, logging.Try, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
 		r.onFail()
@@ -412,7 +412,7 @@ func (r *runner) runCatch(
 	if operation.Compiler != nil {
 		tc = tc.WithDefaultCompiler(string(*operation.Compiler))
 	}
-	actions, err := operations.CatchOperation(ctx, tc, operation, r.onPause)
+	actions, err := operations.CatchOperationWithPause(ctx, tc, operation, r.onPause)
 	if err != nil {
 		logging.Log(ctx, logging.Try, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
 		r.onFail()
