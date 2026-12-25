@@ -59,6 +59,7 @@ func TestNew(t *testing.T) {
 func Test_runner_setupNamespaceAcrossClusters(t *testing.T) {
 	for _, tt := range []struct {
 		name         string
+		current      string
 		allClusters  bool
 		secondExists bool
 		secondFails  bool
@@ -67,7 +68,8 @@ func Test_runner_setupNamespaceAcrossClusters(t *testing.T) {
 		wantError    bool
 	}{
 		{name: "current cluster only", wantCreated: []string{"default"}, wantDeleted: []string{"default"}},
-		{name: "all clusters", allClusters: true, wantCreated: []string{"default", "second"}, wantDeleted: []string{"second", "default"}},
+		{name: "named current cluster only", current: "second", wantCreated: []string{"second"}, wantDeleted: []string{"second"}},
+		{name: "all clusters", current: "second", allClusters: true, wantCreated: []string{"default", "second"}, wantDeleted: []string{"second", "default"}},
 		{name: "existing namespace is retained", allClusters: true, secondExists: true, wantCreated: []string{"default"}, wantDeleted: []string{"default"}},
 		{name: "failed creation leaves earlier namespace for cleanup", allClusters: true, secondFails: true, wantCreated: []string{"default"}, wantDeleted: []string{"default"}, wantError: true},
 	} {
@@ -106,7 +108,7 @@ func Test_runner_setupNamespaceAcrossClusters(t *testing.T) {
 				return config, clients[config.Host], nil
 			}).Register(clusters.DefaultClient, clusters.NewClusterFromConfig(&rest.Config{Host: "default"})).
 				Register("second", clusters.NewClusterFromConfig(&rest.Config{Host: "second"}))
-			tc := enginecontext.MakeContext(clock.RealClock{}, apis.NewBindings(), registry).WithCurrentCluster(clusters.DefaultClient)
+			tc := enginecontext.MakeContext(clock.RealClock{}, apis.NewBindings(), registry).WithCurrentCluster(tt.current)
 			cleanup := cleaner.New(0, false, nil, metav1.DeletePropagationBackground)
 			r := &runner{}
 			_, err := r.setupNamespace(context.Background(), v1alpha2.NamespaceOptions{
@@ -123,6 +125,19 @@ func Test_runner_setupNamespaceAcrossClusters(t *testing.T) {
 			assert.Equal(t, tt.wantDeleted, deleted)
 		})
 	}
+}
+
+type registryWithoutNames struct {
+	clusters.Registry
+}
+
+func Test_runner_setupNamespaceRequiresNamedRegistry(t *testing.T) {
+	tc := enginecontext.MakeContext(clock.RealClock{}, apis.NewBindings(), registryWithoutNames{clusters.NewRegistry(nil)})
+	_, err := (&runner{}).setupNamespace(context.Background(), v1alpha2.NamespaceOptions{
+		Name:                "test-ns",
+		CreateInAllClusters: true,
+	}, tc, nil)
+	assert.ErrorContains(t, err, "does not support listing clusters")
 }
 
 func Test_runner_Run(t *testing.T) {

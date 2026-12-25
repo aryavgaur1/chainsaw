@@ -15,8 +15,12 @@ const DefaultClient = ""
 type Registry interface {
 	Register(string, Cluster) Registry
 	Lookup(string) Cluster
-	Names() []string
 	Build(Cluster) (*rest.Config, client.Client, error)
+}
+
+type NamedRegistry interface {
+	Registry
+	Names() []string
 }
 
 type clientFactory = func(Cluster) (*rest.Config, client.Client, error)

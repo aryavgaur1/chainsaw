@@ -72,7 +72,7 @@ func Test_registry_Names(t *testing.T) {
 		Register("second", NewClusterFromKubeconfig("", "")).
 		Register(DefaultClient, NewClusterFromKubeconfig("", "")).
 		Register("first", NewClusterFromKubeconfig("", ""))
-	assert.Equal(t, []string{"", "first", "second"}, registry.Names())
+	assert.Equal(t, []string{"", "first", "second"}, registry.(NamedRegistry).Names())
 }
 
 func Test_registry_Register(t *testing.T) {

@@ -12,6 +12,7 @@ import (
 	"github.com/kyverno/chainsaw/pkg/cleanup/cleaner"
 	"github.com/kyverno/chainsaw/pkg/client"
 	"github.com/kyverno/chainsaw/pkg/discovery"
+	"github.com/kyverno/chainsaw/pkg/engine/clusters"
 	"github.com/kyverno/chainsaw/pkg/engine/namespacer"
 	"github.com/kyverno/chainsaw/pkg/logging"
 	"github.com/kyverno/chainsaw/pkg/model"
@@ -491,7 +492,14 @@ func (r *runner) setupNamespace(ctx context.Context, nsOptions v1alpha2.Namespac
 		} else {
 			var clusterClients []client.Client
 			if nsOptions.CreateInAllClusters {
-				for _, name := range tc.Clusters().Names() {
+				registry, ok := tc.Clusters().(clusters.NamedRegistry)
+				if !ok {
+					err := fmt.Errorf("cluster registry does not support listing clusters")
+					logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
+					r.onFail()
+					return tc, err
+				}
+				for _, name := range registry.Names() {
 					clusterTC := tc.WithCurrentCluster(name)
 					_, clusterClient, err := clusterTC.CurrentClusterClient()
 					if err != nil {
