@@ -28,22 +28,26 @@ func TestPodLogsCheck(t *testing.T) {
 		check   string
 		wantErr bool
 	}{
+		{name: "without check"},
 		{name: "matching logs", check: "ready"},
 		{name: "missing text", check: "not-ready", wantErr: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			op := logsOperation(v1alpha1.PodLogs{
-				ActionCheck: v1alpha1.ActionCheck{Check: new(v1alpha1.NewCheck(map[string]any{
-					"(contains($stdout, '" + test.check + "'))": true,
-				}))},
+			logs := v1alpha1.PodLogs{
 				ActionObjectSelector: v1alpha1.ActionObjectSelector{ObjectName: v1alpha1.ObjectName{
 					Name:      "my-pod",
 					Namespace: "default",
 				}},
-			})
+			}
+			if test.check != "" {
+				logs.Check = new(v1alpha1.NewCheck(map[string]any{
+					"(contains($stdout, '" + test.check + "'))": true,
+				}))
+			}
+			op := logsOperation(logs)
 			_, err := op.Execute(context.Background(), tc)
 			if test.wantErr {
-				assert.Error(t, err)
+				assert.ErrorContains(t, err, "contains($stdout, 'not-ready')")
 			} else {
 				assert.NoError(t, err)
 			}
