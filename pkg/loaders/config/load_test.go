@@ -138,6 +138,21 @@ func TestLoad(t *testing.T) {
 	}
 }
 
+func TestLoadBytesNamespaceAllClusters(t *testing.T) {
+	config, err := LoadBytes([]byte(`apiVersion: chainsaw.kyverno.io/v1alpha2
+kind: Configuration
+metadata:
+  name: multi-cluster
+spec:
+  namespace:
+    createInAllClusters: true
+`))
+	assert.NoError(t, err)
+	if assert.NotNil(t, config) {
+		assert.True(t, config.Spec.Namespace.CreateInAllClusters)
+	}
+}
+
 func Test_parse(t *testing.T) {
 	content, err := os.ReadFile("../../../testdata/config/v1alpha1/custom-config.yaml")
 	assert.NoError(t, err)

@@ -18,6 +18,10 @@ func (r Registry) Lookup(string) clusters.Cluster {
 	return nil
 }
 
+func (r Registry) Names() []string {
+	return []string{clusters.DefaultClient}
+}
+
 func (r Registry) Build(clusters.Cluster) (*rest.Config, client.Client, error) {
 	return nil, r.Client, nil
 }

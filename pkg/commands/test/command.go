@@ -51,6 +51,7 @@ type options struct {
 	reportPath                  string
 	reportName                  string
 	namespace                   string
+	namespaceAllClusters        bool
 	fastNamespaceDeletion       bool
 	deletionPropagationPolicy   string
 	fullName                    bool
@@ -190,6 +191,9 @@ func Command() *cobra.Command {
 			}
 			if flagutils.IsSet(flags, "namespace") {
 				configuration.Spec.Namespace.Name = options.namespace
+			}
+			if flagutils.IsSet(flags, "namespace-all-clusters") {
+				configuration.Spec.Namespace.CreateInAllClusters = options.namespaceAllClusters
 			}
 			if flagutils.IsSet(flags, "fast-namespace-deletion") {
 				configuration.Spec.Namespace.FastDelete = options.fastNamespaceDeletion
@@ -438,6 +442,7 @@ func Command() *cobra.Command {
 	cmd.Flags().DurationVar(&options.forceTerminationGracePeriod.Duration, "force-termination-grace-period", 0, "If specified, overrides termination grace periods in applicable resources")
 	// namespace options
 	cmd.Flags().StringVar(&options.namespace, "namespace", "", "Namespace to use for tests")
+	cmd.Flags().BoolVar(&options.namespaceAllClusters, "namespace-all-clusters", false, "Create test namespaces in all registered clusters")
 	cmd.Flags().BoolVar(&options.fastNamespaceDeletion, "fast-namespace-deletion", false, "Skips waiting for namespace deletion")
 	// templating options
 	cmd.Flags().BoolVar(&options.template, "template", config.Spec.Templating.Enabled, "If set, resources will be considered for templating")

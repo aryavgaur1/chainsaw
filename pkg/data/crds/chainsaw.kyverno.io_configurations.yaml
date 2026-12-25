@@ -1915,6 +1915,10 @@ spec:
                     - jp
                     - cel
                     type: string
+                  createInAllClusters:
+                    description: CreateInAllClusters creates the test namespace in
+                      every registered cluster.
+                    type: boolean
                   fastDelete:
                     description: FastDelete skips waiting for namespace deletion.
                     type: boolean

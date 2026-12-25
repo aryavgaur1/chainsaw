@@ -21,7 +21,6 @@ import (
 	"github.com/kyverno/chainsaw/pkg/runner/operations"
 	"github.com/kyverno/pkg/ext/output/color"
 	"go.uber.org/multierr"
-	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/utils/clock"
 )
@@ -485,35 +484,53 @@ func (r *runner) setupNamespace(ctx context.Context, nsOptions v1alpha2.Namespac
 		if nsOptions.Compiler != nil {
 			compilers = compilers.WithDefaultCompiler(string(*nsOptions.Compiler))
 		}
-		var ns *corev1.Namespace
 		if namespace, err := buildNamespace(ctx, compilers, nsOptions.Name, nsOptions.Template, tc); err != nil {
 			logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
 			r.onFail()
 			return tc, err
-		} else if _, clusterClient, err := tc.CurrentClusterClient(); err != nil {
-			logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
-			r.onFail()
-			return tc, err
-		} else if clusterClient != nil {
-			if err := clusterClient.Get(ctx, client.Key(namespace), namespace.DeepCopy()); err != nil {
-				if !errors.IsNotFound(err) {
-					logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
-					r.onFail()
-					return tc, err
-				} else if err := clusterClient.Create(ctx, namespace.DeepCopy()); err != nil {
-					logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
-					r.onFail()
-					return tc, err
-				} else if cleanup != nil {
-					cleanup.Add(clusterClient, namespace)
+		} else {
+			var clusterClients []client.Client
+			if nsOptions.CreateInAllClusters {
+				for _, name := range tc.Clusters().Names() {
+					clusterTC := tc.WithCurrentCluster(name)
+					_, clusterClient, err := clusterTC.CurrentClusterClient()
+					if err != nil {
+						err = fmt.Errorf("cluster %q: %w", name, err)
+						logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
+						r.onFail()
+						return tc, err
+					}
+					if clusterClient != nil {
+						clusterClients = append(clusterClients, clusterClient)
+					}
+				}
+			} else if _, clusterClient, err := tc.CurrentClusterClient(); err != nil {
+				logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
+				r.onFail()
+				return tc, err
+			} else if clusterClient != nil {
+				clusterClients = append(clusterClients, clusterClient)
+			}
+			for _, clusterClient := range clusterClients {
+				if err := clusterClient.Get(ctx, client.Key(namespace), namespace.DeepCopy()); err != nil {
+					if !errors.IsNotFound(err) {
+						logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
+						r.onFail()
+						return tc, err
+					} else if err := clusterClient.Create(ctx, namespace.DeepCopy()); err != nil {
+						logging.Log(ctx, logging.Internal, logging.ErrorStatus, nil, color.BoldRed, logging.ErrSection(err))
+						r.onFail()
+						return tc, err
+					} else if cleanup != nil {
+						cleanup.Add(clusterClient, namespace)
+					}
 				}
 			}
-			ns = namespace
-		}
-		if ns != nil {
-			tc = tc.WithBinding("namespace", ns.GetName())
-			tc = tc.WithNamespacer(namespacer.New(ns.GetName()))
-			return tc, nil
+			if len(clusterClients) != 0 {
+				tc = tc.WithBinding("namespace", namespace.GetName())
+				tc = tc.WithNamespacer(namespacer.New(namespace.GetName()))
+				return tc, nil
+			}
 		}
 	}
 	return tc, nil

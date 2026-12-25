@@ -7,6 +7,7 @@ Namespace options contain the configuration used by Chainsaw to allocate a names
 | Element | Default | Description |
 |---|---|---|
 | `name` | | Name defines the namespace to use for tests. If not specified, every test will execute in a random ephemeral namespace unless the namespace is overridden in a the test spec. |
+| `createInAllClusters` | `false` | Create each test namespace in every cluster registered by the configuration or command line before tests start. |
 | `template` | | Template defines a template to create the test namespace. |
 
 ## Configuration
@@ -21,6 +22,7 @@ metadata:
 spec:
   namespace:
     name: foo
+    createInAllClusters: true
     template:
       metadata:
         annotations:
@@ -33,5 +35,5 @@ spec:
     The `template` element can't be configured with flags.
 
 ```bash
-chainsaw test --namespace foo
+chainsaw test --namespace foo --namespace-all-clusters
 ```

@@ -86,6 +86,10 @@ type NamespaceOptions struct {
 	// +optional
 	Name string `json:"name,omitempty"`
 
+	// CreateInAllClusters creates the test namespace in every registered cluster.
+	// +optional
+	CreateInAllClusters bool `json:"createInAllClusters,omitempty"`
+
 	// Compiler defines the default compiler to use when evaluating expressions.
 	// +optional
 	Compiler *Compiler `json:"compiler,omitempty"`

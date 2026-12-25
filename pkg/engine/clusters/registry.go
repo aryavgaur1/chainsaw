@@ -2,6 +2,7 @@ package clusters
 
 import (
 	"maps"
+	"slices"
 
 	"github.com/kyverno/chainsaw/pkg/client"
 	"github.com/kyverno/chainsaw/pkg/client/simple"
@@ -14,6 +15,7 @@ const DefaultClient = ""
 type Registry interface {
 	Register(string, Cluster) Registry
 	Lookup(string) Cluster
+	Names() []string
 	Build(Cluster) (*rest.Config, client.Client, error)
 }
 
@@ -59,6 +61,12 @@ func (c registry) Register(name string, cluster Cluster) Registry {
 
 func (c registry) Lookup(name string) Cluster {
 	return c.clusters[name]
+}
+
+func (c registry) Names() []string {
+	names := slices.Collect(maps.Keys(c.clusters))
+	slices.Sort(names)
+	return names
 }
 
 func (c registry) Build(cluster Cluster) (*rest.Config, client.Client, error) {

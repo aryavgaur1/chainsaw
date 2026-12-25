@@ -47,6 +47,7 @@ chainsaw test [flags]... [test directories]...
       --kube-user string                          The name of the kubeconfig user to use
       --kube-username string                      Username for basic authentication to the API server
       --namespace string                          Namespace to use for tests
+      --namespace-all-clusters                    Create test namespaces in all registered clusters
       --no-cluster                                Runs without cluster
       --no-color                                  Removes output colors
       --parallel int                              The maximum number of tests to run at once

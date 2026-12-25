@@ -67,6 +67,14 @@ func Test_registry_Lookup(t *testing.T) {
 	}
 }
 
+func Test_registry_Names(t *testing.T) {
+	registry := NewRegistry(nil).
+		Register("second", NewClusterFromKubeconfig("", "")).
+		Register(DefaultClient, NewClusterFromKubeconfig("", "")).
+		Register("first", NewClusterFromKubeconfig("", ""))
+	assert.Equal(t, []string{"", "first", "second"}, registry.Names())
+}
+
 func Test_registry_Register(t *testing.T) {
 	foo := NewClusterFromKubeconfig("foo", "bar")
 	bar := NewClusterFromKubeconfig("bar", "baz")

@@ -9,9 +9,11 @@ import (
 	"github.com/kyverno/chainsaw/pkg/apis"
 	"github.com/kyverno/chainsaw/pkg/apis/v1alpha1"
 	"github.com/kyverno/chainsaw/pkg/apis/v1alpha2"
+	"github.com/kyverno/chainsaw/pkg/cleanup/cleaner"
 	"github.com/kyverno/chainsaw/pkg/client"
 	fake "github.com/kyverno/chainsaw/pkg/client/testing"
 	"github.com/kyverno/chainsaw/pkg/discovery"
+	"github.com/kyverno/chainsaw/pkg/engine/clusters"
 	"github.com/kyverno/chainsaw/pkg/loaders/config"
 	"github.com/kyverno/chainsaw/pkg/model"
 	enginecontext "github.com/kyverno/chainsaw/pkg/runner/context"
@@ -21,6 +23,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	kerrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/client-go/rest"
 	"k8s.io/utils/clock"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -49,6 +52,75 @@ func TestNew(t *testing.T) {
 			} else {
 				assert.NotNil(t, runner.onFailure)
 			}
+		})
+	}
+}
+
+func Test_runner_setupNamespaceAcrossClusters(t *testing.T) {
+	for _, tt := range []struct {
+		name         string
+		allClusters  bool
+		secondExists bool
+		secondFails  bool
+		wantCreated  []string
+		wantDeleted  []string
+		wantError    bool
+	}{
+		{name: "current cluster only", wantCreated: []string{"default"}, wantDeleted: []string{"default"}},
+		{name: "all clusters", allClusters: true, wantCreated: []string{"default", "second"}, wantDeleted: []string{"second", "default"}},
+		{name: "existing namespace is retained", allClusters: true, secondExists: true, wantCreated: []string{"default"}, wantDeleted: []string{"default"}},
+		{name: "failed creation leaves earlier namespace for cleanup", allClusters: true, secondFails: true, wantCreated: []string{"default"}, wantDeleted: []string{"default"}, wantError: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var created, deleted []string
+			clients := map[string]client.Client{}
+			for _, name := range []string{"default", "second"} {
+				name := name
+				clients[name] = &fake.FakeClient{
+					GetFn: func(_ context.Context, _ int, _ ctrlclient.ObjectKey, _ ctrlclient.Object, _ ...ctrlclient.GetOption) error {
+						if name == "second" && tt.secondExists {
+							return nil
+						}
+						return kerrors.NewNotFound(v1alpha1.Resource("Namespace"), "test-ns")
+					},
+					CreateFn: func(_ context.Context, _ int, obj ctrlclient.Object, _ ...ctrlclient.CreateOption) error {
+						assert.Equal(t, "test-ns", obj.GetName())
+						if name == "second" && tt.secondFails {
+							return kerrors.NewBadRequest("cannot create namespace")
+						}
+						created = append(created, name)
+						return nil
+					},
+					DeleteFn: func(_ context.Context, _ int, obj ctrlclient.Object, _ ...ctrlclient.DeleteOption) error {
+						assert.Equal(t, "test-ns", obj.GetName())
+						deleted = append(deleted, name)
+						return nil
+					},
+				}
+			}
+			registry := clusters.NewRegistry(func(cluster clusters.Cluster) (*rest.Config, client.Client, error) {
+				config, err := cluster.Config()
+				if err != nil {
+					return nil, nil, err
+				}
+				return config, clients[config.Host], nil
+			}).Register(clusters.DefaultClient, clusters.NewClusterFromConfig(&rest.Config{Host: "default"})).
+				Register("second", clusters.NewClusterFromConfig(&rest.Config{Host: "second"}))
+			tc := enginecontext.MakeContext(clock.RealClock{}, apis.NewBindings(), registry).WithCurrentCluster(clusters.DefaultClient)
+			cleanup := cleaner.New(0, false, nil, metav1.DeletePropagationBackground)
+			r := &runner{}
+			_, err := r.setupNamespace(context.Background(), v1alpha2.NamespaceOptions{
+				Name:                "test-ns",
+				CreateInAllClusters: tt.allClusters,
+			}, tc, cleanup)
+			if tt.wantError {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+			assert.Equal(t, tt.wantCreated, created)
+			assert.Empty(t, cleanup.Run(context.Background(), nil))
+			assert.Equal(t, tt.wantDeleted, deleted)
 		})
 	}
 }
