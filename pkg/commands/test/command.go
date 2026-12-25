@@ -399,7 +399,7 @@ func Command() *cobra.Command {
 				fmt.Fprintln(stdErr, "Paused, press ENTER to continue...")
 				return readContinue()
 			}
-			runner := runner.New(clock, onFailure, onPause)
+			runner := runner.NewWithPause(clock, onFailure, onPause)
 			err = runner.Run(context.Background(), configuration.Spec.Namespace, tc, testToRun...)
 			fmt.Fprintln(stdOut, "Tests Summary...")
 			fmt.Fprintf(stdOut, "- Passed  tests %d\n", tc.Passed())

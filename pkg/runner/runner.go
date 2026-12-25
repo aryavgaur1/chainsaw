@@ -30,7 +30,11 @@ type Runner interface {
 	Run(context.Context, v1alpha2.NamespaceOptions, enginecontext.TestContext, ...discovery.Test) error
 }
 
-func New(clock clock.PassiveClock, onFailure func(), onPause func() error) Runner {
+func New(clock clock.PassiveClock, onFailure func()) Runner {
+	return NewWithPause(clock, onFailure, nil)
+}
+
+func NewWithPause(clock clock.PassiveClock, onFailure func(), onPause func() error) Runner {
 	return &runner{
 		clock:     clock,
 		onFailure: onFailure,

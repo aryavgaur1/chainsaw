@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/kyverno/chainsaw/pkg/apis/v1alpha1"
@@ -210,6 +211,49 @@ func TestHasPause(t *testing.T) {
 	test.Test.Spec.Steps[0].Try = []v1alpha1.Operation{{Pause: &v1alpha1.Pause{}}}
 	assert.True(t, hasPause(nil, []discovery.Test{test}))
 	assert.True(t, hasPause([]v1alpha1.CatchFinally{{Pause: &v1alpha1.Pause{}}}, nil))
+}
+
+func TestPauseCommand(t *testing.T) {
+	dir := t.TempDir()
+	manifest := []byte(`apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: pause-twice
+spec:
+  steps:
+  - try:
+    - pause: {}
+    - pause: {}
+`)
+	if err := os.WriteFile(filepath.Join(dir, "chainsaw-test.yaml"), manifest, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		name      string
+		input     string
+		wantError bool
+		prompts   int
+	}{
+		{name: "continues twice", input: "\n\n", prompts: 2},
+		{name: "closed input fails", input: "\n", wantError: true, prompts: 2},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := Command()
+			cmd.SetArgs([]string{"--no-cluster", dir})
+			cmd.SetIn(strings.NewReader(tt.input))
+			var stdout, stderr bytes.Buffer
+			cmd.SetOut(&stdout)
+			cmd.SetErr(&stderr)
+			err := cmd.Execute()
+			if tt.wantError {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+			assert.Equal(t, tt.prompts, strings.Count(stderr.String(), "Paused, press ENTER to continue..."))
+			assert.Contains(t, stdout.String(), "Pause operation detected; running tests serially")
+		})
+	}
 }
 
 func TestValuesMergeWithSetFlags(t *testing.T) {
