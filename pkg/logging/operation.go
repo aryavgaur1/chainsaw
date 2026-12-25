@@ -17,6 +17,7 @@ const (
 	Patch    Operation = "PATCH"
 	Script   Operation = "SCRIPT"
 	Sleep    Operation = "SLEEP"
+	Pause    Operation = "PAUSE"
 	Stderr   Operation = "STDERR"
 	Stdout   Operation = "STDOUT"
 	Try      Operation = "TRY"
