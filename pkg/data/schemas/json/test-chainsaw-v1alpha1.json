@@ -1187,6 +1187,10 @@
                   ]
                 },
                 "properties": {
+                  "check": {
+                    "description": "Check is an assertion tree to validate the operation outcome.",
+                    "x-kubernetes-preserve-unknown-fields": true
+                  },
                   "cluster": {
                     "description": "Cluster defines the target cluster (will be inherited if not specified).",
                     "type": [
@@ -2795,6 +2799,10 @@
                         ]
                       },
                       "properties": {
+                        "check": {
+                          "description": "Check is an assertion tree to validate the operation outcome.",
+                          "x-kubernetes-preserve-unknown-fields": true
+                        },
                         "cluster": {
                           "description": "Cluster defines the target cluster (will be inherited if not specified).",
                           "type": [
@@ -4121,6 +4129,10 @@
                         ]
                       },
                       "properties": {
+                        "check": {
+                          "description": "Check is an assertion tree to validate the operation outcome.",
+                          "x-kubernetes-preserve-unknown-fields": true
+                        },
                         "cluster": {
                           "description": "Cluster defines the target cluster (will be inherited if not specified).",
                           "type": [
@@ -5515,6 +5527,10 @@
                         ]
                       },
                       "properties": {
+                        "check": {
+                          "description": "Check is an assertion tree to validate the operation outcome.",
+                          "x-kubernetes-preserve-unknown-fields": true
+                        },
                         "cluster": {
                           "description": "Cluster defines the target cluster (will be inherited if not specified).",
                           "type": [
@@ -7811,6 +7827,10 @@
                         ]
                       },
                       "properties": {
+                        "check": {
+                          "description": "Check is an assertion tree to validate the operation outcome.",
+                          "x-kubernetes-preserve-unknown-fields": true
+                        },
                         "cluster": {
                           "description": "Cluster defines the target cluster (will be inherited if not specified).",
                           "type": [
