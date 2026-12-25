@@ -87,6 +87,47 @@ spec:
           echo "hello chainsaw"
 ```
 
+### Background processes
+
+A script can start a background process and let subsequent operations run.
+Redirect its standard input, output, and error streams. Chainsaw captures the
+script's output, so a background child that inherits stdout or stderr can keep
+the operation waiting after the shell exits.
+
+This example uses a POSIX shell. It passes the process ID to later operations in
+the same step and stops the process in `finally`. Replace `sleep 60` with your
+command and redirect output to a file if you need to inspect its logs.
+
+```yaml
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: background-script
+spec:
+  steps:
+  - try:
+    - script:
+        content: |
+          nohup sleep 60 </dev/null >/dev/null 2>&1 &
+          printf '%s' "$!"
+        outputs:
+        - name: workerPid
+          value: ($stdout)
+    - script:
+        env:
+        - name: WORKER_PID
+          value: ($workerPid)
+        content: |
+          kill -0 "$WORKER_PID"
+    finally:
+    - script:
+        env:
+        - name: WORKER_PID
+          value: ($workerPid)
+        content: |
+          kill "$WORKER_PID" 2>/dev/null || true
+```
+
 ### Operation check
 
 ```yaml
