@@ -36,6 +36,7 @@ func (o podLogsAction) Execute(ctx context.Context, tc enginecontext.TestContext
 		op := opcommand.New(
 			tc.Compilers(),
 			v1alpha1.Command{
+				ActionCheck:    o.op.ActionCheck,
 				ActionClusters: o.op.ActionClusters,
 				ActionTimeout:  o.op.ActionTimeout,
 				Entrypoint:     entrypoint,

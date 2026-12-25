@@ -13,7 +13,7 @@ The full structure of `PodLogs` is documented [here](../../reference/apis/chains
 | [Bindings](../../general/bindings.md) support         | :x:                |
 | [Outputs](../../general/outputs.md) support           | :x:                |
 | [Templating](../../general/templating.md) support     | :x:                |
-| [Operation checks](../../general/checks.md) support   | :x:                |
+| [Operation checks](../../general/checks.md) support   | :white_check_mark: |
 
 ### Test namespace
 
@@ -22,6 +22,24 @@ Chainsaw will default the scope to the ephemeral test namespace.
 ### All namespaces
 
 It is possible to consider all namespaces in the cluster by setting `namespace: '*'`.
+
+### Check log content
+
+Use `podLogs` in a `try` block with a `check` expression to validate its output. The check receives `$stdout`, `$stderr`, and `$error`, as with a command operation. The logs are fetched once when the operation runs.
+
+```yaml
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: check-pod-logs
+spec:
+  steps:
+  - try:
+    - podLogs:
+        name: my-pod
+        check:
+          (contains($stdout, 'ready')): true
+```
 
 ## Examples
 

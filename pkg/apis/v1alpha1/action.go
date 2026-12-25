@@ -277,6 +277,7 @@ type Patch struct {
 
 // PodLogs defines how to collect pod logs.
 type PodLogs struct {
+	ActionCheck          `json:",inline"`
 	ActionClusters       `json:",inline"`
 	ActionObjectSelector `json:",inline"`
 	ActionTimeout        `json:",inline"`
