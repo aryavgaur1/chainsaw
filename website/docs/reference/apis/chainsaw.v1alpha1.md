@@ -766,7 +766,7 @@ If a resource doesn't exist yet in the cluster it will fail.</p>
 ## Pause     {#chainsaw-kyverno-io-v1alpha1-Pause}
 
 **Appears in:**
-
+    
 - [CatchFinally](#chainsaw-kyverno-io-v1alpha1-CatchFinally)
 - [Operation](#chainsaw-kyverno-io-v1alpha1-Operation)
 
