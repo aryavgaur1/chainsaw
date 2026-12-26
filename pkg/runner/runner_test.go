@@ -77,7 +77,6 @@ func Test_runner_setupNamespaceAcrossClusters(t *testing.T) {
 			var created, deleted []string
 			clients := map[string]client.Client{}
 			for _, name := range []string{"default", "second"} {
-				name := name
 				clients[name] = &fake.FakeClient{
 					GetFn: func(_ context.Context, _ int, _ ctrlclient.ObjectKey, _ ctrlclient.Object, _ ...ctrlclient.GetOption) error {
 						if name == "second" && tt.secondExists {
