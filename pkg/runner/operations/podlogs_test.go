@@ -17,6 +17,7 @@ import (
 
 func TestPodLogsCheck(t *testing.T) {
 	dir := t.TempDir()
+	//nolint:gosec // The kubectl fixture must be executable.
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "kubectl"), []byte("#!/bin/sh\nprintf 'pod/my-pod ready\\n'\n"), 0o700))
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
