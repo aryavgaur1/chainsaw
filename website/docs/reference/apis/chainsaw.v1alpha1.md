@@ -76,6 +76,7 @@ auto_generated: true
 **Appears in:**
     
 - [Command](#chainsaw-kyverno-io-v1alpha1-Command)
+- [PodLogs](#chainsaw-kyverno-io-v1alpha1-PodLogs)
 - [Script](#chainsaw-kyverno-io-v1alpha1-Script)
 
 <p>ActionCheck contains check for an action.</p>
